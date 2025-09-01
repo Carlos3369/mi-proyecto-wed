@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calendario — Alamedas de Santa Ana</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site">
+    <nav class="nav container">
+      <div class="brand">
+        <img src="img/logo.svg" alt="Logo" width="28" height="28" />
+        <strong id="site-name">Residencial Alamedas de Santa Ana</strong>
+      </div>
+      <div class="links">
+        <a href="index.html">Inicio</a>
+        <a class="active" href="calendario.html">Calendario</a>
+        <a href="consulta.html">Consulta de inquilinos</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="calendar">
+      <div class="controls">
+        <label for="month">Mes</label>
+        <select id="month" aria-label="Mes"></select>
+        <label for="year">Año</label>
+        <select id="year" aria-label="Año"></select>
+      </div>
+      <div id="cal-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal de evento -->
+  <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <h3 id="m-title">Detalle</h3>
+      <p id="m-body" class="muted"></p>
+      <div class="dialog-actions">
+        <button class="btn" id="m-close" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site">
+    © <span id="yearf"></span> <span id="site-footer-name">Alamedas de Santa Ana</span>.
+    <div class="footer-credits">
+      <strong>Creador:</strong> <span id="creator-full"></span> — <strong>Carné:</strong> <span id="creator-id"></span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { SITE, AUTHOR } from './js/config.js';
+    document.getElementById('yearf').textContent = new Date().getFullYear();
+    document.getElementById('site-footer-name').textContent = SITE.nombre;
+    document.getElementById('site-name').textContent = SITE.nombre;
+    document.getElementById('creator-full').textContent = `${AUTHOR.nombre} ${AUTHOR.apellido}`;
+    document.getElementById('creator-id').textContent = AUTHOR.carne;
+  </script>
+  <script type="module" src="js/calendar.js"></script>
+</body>
+</html>

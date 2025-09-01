@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Residencial Alamedas de Santa Ana</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site">
+    <nav class="nav container">
+      <div class="brand">
+        <img src="img/logo.svg" alt="Logo" width="28" height="28" />
+        <strong id="site-name">Residencial Alamedas de Santa Ana</strong>
+      </div>
+      <div class="links">
+        <a href="index.html" class="active">Inicio</a>
+        <a href="calendario.html">Calendario</a>
+        <a href="consulta.html">Consulta de inquilinos</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1 class="m0 mb-8">Bienvenido(a)</h1>
+        <p class="muted" id="integrante">Integrante: Tu Nombre</p>
+        <p class="comentario">
+          El residencial <strong>Alamedas de Santa Ana</strong> es una comunidad
+          tranquila y familiar, son un desarrollo habitacional destacado. Este conjunto residencial se caracteriza por su diseño 
+          moderno y sus amplias áreas verdes, lo que lo convierte en un lugar ideal para familias. 
+          Las casas ofrecen diversas opciones de tamaños y estilos, adaptándose a diferentes necesidades y 
+          presupuestos. Además, la ubicación es estratégica, con fácil acceso a importantes vías y servicios 
+          como escuelas, supermercados y centros de salud. La comunidad se enfoca en la seguridad, proporcionando 
+          vigilancia y espacios recreativos para los residentes. Los vecinos disfrutan de un ambiente tranquilo y 
+          amigable, propicio para el desarrollo de una vida familiar plena. Con una combinación de comodidad y calidad 
+          de vida, las Alamedas de Santa Ana se posicionan como una opción atractiva para quienes buscan un nuevo hogar.
+          En resumen, este residencial no solo ofrece viviendas, sino un estilo de vida que promueve el bienestar y 
+          la convivencia. En este portal encontrarás <em>noticias recientes</em>,
+          el <em>calendario de actividades</em> del mes, y podrás <em>consultar tu estado de
+          cuotas de mantenimiento</em>.</p>
+
+        <div class="cards mt-10">
+          <div class="card">
+            <div>
+            <iframe src="img/Video1.mp4" frameborder="0"></iframe>
+            </div>
+          </div>
+          <div class="card">
+              <div>
+            <iframe src="img/Video2.mp4" frameborder="0"></iframe>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div>
+    
+<!--En esta parte colocamos la imagenes en forma de carrito-->
+        <div class="carrito-container">
+            <div class="carrito-images">
+              <img src="img/Casa1.jpg" alt="foto 1">
+              <img src="img/Casa2.jpg" alt="foto 2">
+              <img src="img/Casa3.jpg" alt="foto 3">
+            </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="mt">
+      <h2>Noticias recientes</h2>
+      <div id="news" class="grid two"></div>
+    </section>
+
+    <section class="mt">
+      <h2>Ubicación</h2>
+      <div class="ratio" id="map-embed"></div>
+    </section>
+  </main>
+
+    <footer class="site">
+    © <span id="year"></span> <span id="site-footer-name">Residencial Alamedas de Santa Ana</span>. Todos los derechos reservados.
+    <div class="footer-credits">
+      <strong>Creador:</strong> <span id="creator-full"></span> — <strong>Carné:</strong> <span id="creator-id"></span>
+    </div>
+    <div class="footer-credits"><strong>Creador:</strong> <span id="creator-full2"></span> — <strong>Carné:</strong> <span id="creator-id2"></span></div>
+  </footer>
+
+  <script type="module">
+    import { SITE, AUTHOR, AUTHOR2 } from './js/config.js';
+    const setText = (id, value) => {
+    const el = document.getElementById(id);
+    if (!el) { console.warn('No existe #'+id); return; }
+    el.textContent = value ?? '';
+  };
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('site-footer-name').textContent = SITE.nombre;
+    document.getElementById('creator-full').textContent = `${AUTHOR.nombre} ${AUTHOR.apellido}`;
+    document.getElementById('creator-id').textContent = AUTHOR.carne;
+    document.getElementById('creator-full2').textContent = `${AUTHOR2.nombre} ${AUTHOR2.apellido}`;
+    document.getElementById('creator-id2').textContent = AUTHOR2.carne;
+  </script>
+  <script type="module" src="js/home.js"></script>
+
+
+  <script type="module">
+    import { SITE } from './js/config.js';
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('site-footer-name').textContent = SITE.nombre;
+  </script>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>

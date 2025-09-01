@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Consulta de Inquilinos — Alamedas de Santa Ana</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site">
+    <nav class="nav container">
+      <div class="brand">
+        <img src="img/logo.svg" alt="Logo" width="28" height="28" />
+        <strong id="site-name">Residencial Alamedas de Santa Ana</strong>
+      </div>
+      <div class="links">
+        <a href="index.html" class="active">Inicio</a>
+        <a href="calendario.html">Calendario</a>
+        <a href="consulta.html">Consulta de inquilinos</a>
+        <a href="admin.html">Admin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Consulta de estado de cuota</h2>
+      <p class="muted">Ingresa los datos exactamente como están registrados.</p>
+
+      <form id="frm" class="grid two" autocomplete="off" novalidate>
+        <div>
+          <label for="dpi">DPI</label>
+          <input id="dpi" name="dpi" inputmode="numeric" placeholder="XXXX-XXXXX-XXXX" aria-describedby="dpi-help" required />
+          <small id="dpi-help" class="muted">Se formatea automáticamente. Solo números.</small>
+        </div>
+
+        <div>
+          <label for="casa">Número de Casa</label>
+          <input id="casa" name="casa" inputmode="numeric" placeholder="101" required />
+        </div>
+
+        <div>
+          <label for="nombre">Primer Nombre</label>
+          <input id="nombre" name="nombre" placeholder="Ana" required />
+        </div>
+
+        <div>
+          <label for="apellido">Primer Apellido</label>
+          <input id="apellido" name="apellido" placeholder="López" required />
+        </div>
+
+        <div class="span-all">
+          <label for="nacimiento">Fecha de Nacimiento (DD-MM-YYYY)</label>
+          <input id="nacimiento" name="nacimiento" placeholder="12-05-1990" required />
+        </div>
+
+        <div class="actions span-all">
+          <button class="btn" type="submit">Consultar</button>
+        </div>
+      </form>
+
+      <div id="result" class="mt"></div>
+    </section>
+
+    <section class="card mt">
+      <h3>Historial de pagos</h3>
+      <form id="hist" class="grid two">
+        <div>
+          <label for="hcasa">Número de Casa</label>
+          <input id="hcasa" name="hcasa" inputmode="numeric" placeholder="101" required />
+        </div>
+        <div>
+          <label for="desde">Desde (DD-MM-YYYY)</label>
+          <input id="desde" name="desde" required />
+        </div>
+        <div>
+          <label for="hasta">Hasta (DD-MM-YYYY)</label>
+          <input id="hasta" name="hasta" required />
+        </div>
+        <div class="actions span-all">
+          <button class="btn" type="submit">Ver historial</button>
+        </div>
+      </form>
+
+      <div id="hist-out" class="mt"></div>
+    </section>
+  </main>
+
+    <footer class="site">
+    © <span id="year"></span> <span id="site-footer-name">Alamedas de Santa Ana</span>.
+    <div class="footer-credits">
+      <strong>Creador:</strong> <span id="creator-full"></span> — <strong>Carné:</strong> <span id="creator-id"></span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { SITE, AUTHOR } from './js/config.js';
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('site-footer-name').textContent = SITE.nombre;
+    document.getElementById('creator-full').textContent = `${AUTHOR.nombre} ${AUTHOR.apellido}`;
+    document.getElementById('creator-id').textContent = AUTHOR.carne;
+  </script>
+  <script type="module" src="js/inquilinos.js"></script>
+
+
+  <script>document.getElementById('yearf').textContent = new Date().getFullYear();</script>
+  <script type="module" src="js/inquilinos.js"></script>
+</body>
+</html>

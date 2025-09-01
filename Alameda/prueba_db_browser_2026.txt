@@ -1,0 +1,204 @@
+PRAGMA foreign_keys = ON;
+SAVEPOINT load_2026;
+
+-- =========================================================
+-- === Esquema (idempotente) ===============================
+-- =========================================================
+CREATE TABLE IF NOT EXISTS Noticias (
+  Fecha   TEXT NOT NULL,          -- DD-MM-YYYY
+  Noticia TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_Noticias_Fecha ON Noticias(Fecha);
+
+CREATE TABLE IF NOT EXISTS Calendario (
+  Fecha       TEXT NOT NULL,      -- DD-MM-YYYY
+  Titulo      TEXT NOT NULL,
+  Descripcion TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_Calendario_Fecha ON Calendario(Fecha);
+
+CREATE TABLE IF NOT EXISTS Inquilino (
+  DPI             TEXT PRIMARY KEY CHECK (length(DPI)=13 AND DPI GLOB '[0-9]*'),
+  PrimerNombre    TEXT NOT NULL,
+  PrimerApellido  TEXT NOT NULL,
+  FechaNacimiento TEXT NOT NULL,  -- DD-MM-YYYY
+  NumeroCasa      INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_Inquilino_NumeroCasa ON Inquilino(NumeroCasa);
+
+CREATE TABLE IF NOT EXISTS PagoDeCuotas (
+  NumeroCasa INTEGER NOT NULL,
+  Anio       INTEGER NOT NULL,
+  Mes        INTEGER NOT NULL CHECK (Mes BETWEEN 1 AND 12),
+  FechaPago  TEXT    NOT NULL,    -- DD-MM-YYYY
+  PRIMARY KEY (NumeroCasa, Anio, Mes)
+);
+CREATE INDEX IF NOT EXISTS idx_Pagos_NumCasa_Anio ON PagoDeCuotas(NumeroCasa, Anio);
+
+-- =========================================================
+-- === Inquilinos base del proyecto (no duplicar) ==========
+-- =========================================================
+INSERT OR REPLACE INTO Inquilino(DPI, PrimerNombre, PrimerApellido, FechaNacimiento, NumeroCasa) VALUES
+(REPLACE('1234-56789-0123','-',''),'Ana','López','12-05-1990',101),
+(REPLACE('9876-54321-0987','-',''),'Carlos','García','20-09-1988',202),
+('3030303030303','Marta','Pérez','03-03-1995',303);
+
+-- =========================================================
+-- === Inquilinos adicionales 2026 (4 nuevos) ==============
+-- =========================================================
+INSERT OR REPLACE INTO Inquilino(DPI, PrimerNombre, PrimerApellido, FechaNacimiento, NumeroCasa) VALUES
+('2606000000011','Luis','Mendoza','05-02-1989',611),
+('2606000000012','Sofía','Ramos','11-07-1992',612),
+('2606000000013','Diego','Castro','23-10-1987',613),
+('2606000000014','Paula','Santos','14-12-1991',614);
+
+-- =========================================================
+-- === Limpieza sólo del año 2026 ==========================
+-- =========================================================
+DELETE FROM Noticias   WHERE SUBSTR(Fecha,7,4)='2026';
+DELETE FROM Calendario WHERE SUBSTR(Fecha,7,4)='2026';
+DELETE FROM PagoDeCuotas
+  WHERE Anio=2026
+    AND NumeroCasa IN (101,202,303,611,612,613,614);
+
+-- =========================================================
+-- === Noticias 2026 =======================================
+-- =========================================================
+INSERT INTO Noticias(Fecha, Noticia) VALUES
+('08-01-2026','Arranca el plan de jardines comunitarios en la zona A.'),
+('14-03-2026','Se colocaron nuevos puntos de reciclaje de vidrio.'),
+('22-05-2026','Reparación de veredas en calle Los Pinos.'),
+('09-08-2026','Instalación de iluminación fotovoltaica en el parque.'),
+('13-10-2026','Se actualiza el reglamento de mascotas.'),
+('04-12-2026','Colecta de juguetes para fin de año.');
+
+-- =========================================================
+-- === Calendario 2026 (3 eventos/mes: 06, 13 y 27) ========
+-- =========================================================
+WITH RECURSIVE meses(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+1 FROM meses WHERE m<12
+),
+items(d,titulo,descr) AS (
+  VALUES
+    (6, 'Recolección Selectiva', 'Entrega de materiales reciclables 09:00–11:00.'),
+    (13,'Asamblea Mensual',      'Informe y peticiones en salón comunal 19:00.'),
+    (27,'Actividad Comunitaria', 'Zumba / deportes en la cancha 17:00.')
+)
+INSERT OR REPLACE INTO Calendario(Fecha, Titulo, Descripcion)
+SELECT printf('%02d-%02d-2026', d, m), titulo, descr
+FROM meses CROSS JOIN items
+ORDER BY m, d;
+
+-- =========================================================
+-- === Pagos 2026 ==========================================
+-- =========================================================
+-- 101 — AL DÍA (12/12) — paga el 05 de cada mes
+WITH RECURSIVE m(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+1 FROM m WHERE m<12
+)
+INSERT OR REPLACE INTO PagoDeCuotas(NumeroCasa,Anio,Mes,FechaPago)
+SELECT 101, 2026, m, printf('05-%02d-2026', m)
+FROM m;
+
+-- 202 — PENDIENTE (paga solo 1..8) — día 06
+WITH RECURSIVE m(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+1 FROM m WHERE m<8
+)
+INSERT OR REPLACE INTO PagoDeCuotas(NumeroCasa,Anio,Mes,FechaPago)
+SELECT 202, 2026, m, printf('06-%02d-2026', m)
+FROM m;
+
+-- 303 — INTERMITENTE (meses IMPARES 1,3,5,7,9,11) — día 07  ✅ límite corregido
+WITH RECURSIVE m(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+2 FROM m WHERE m < 11
+)
+INSERT OR REPLACE INTO PagoDeCuotas(NumeroCasa,Anio,Mes,FechaPago)
+SELECT 303, 2026, m, printf('07-%02d-2026', m)
+FROM m;
+
+-- 611 y 612 — AL DÍA (12/12): días 12 y 10 respectivamente
+WITH RECURSIVE m(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+1 FROM m WHERE m<12
+),
+casas(c,dia) AS (
+  VALUES (611,12),(612,10)
+)
+INSERT OR REPLACE INTO PagoDeCuotas(NumeroCasa,Anio,Mes,FechaPago)
+SELECT c, 2026, m, printf('%02d-%02d-2026', dia, m)
+FROM m CROSS JOIN casas;
+
+-- 613 — PENDIENTE (1..6) día 15 ; 614 — PENDIENTE (1..4) día 18
+WITH RECURSIVE m6(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+1 FROM m6 WHERE m<6
+),
+m4(m) AS (
+  SELECT 1
+  UNION ALL
+  SELECT m+1 FROM m4 WHERE m<4
+)
+INSERT OR REPLACE INTO PagoDeCuotas(NumeroCasa,Anio,Mes,FechaPago)
+SELECT 613, 2026, m, printf('15-%02d-2026', m) FROM m6
+UNION ALL
+SELECT 614, 2026, m, printf('18-%02d-2026', m) FROM m4;
+
+RELEASE load_2026;
+
+-- =========================================================
+-- === Reportes: quiénes están AL DÍA vs PENDIENTE =========
+-- =========================================================
+-- Resumen por casa con estado en 2026:
+WITH resumen AS (
+  SELECT i.NumeroCasa,
+         i.PrimerNombre || ' ' || i.PrimerApellido AS Inquilino,
+         COUNT(p.Mes) AS MesesPagados,
+         CASE WHEN COUNT(p.Mes)=12 THEN 'AL DÍA' ELSE 'PENDIENTE' END AS Estado
+  FROM Inquilino i
+  LEFT JOIN PagoDeCuotas p
+    ON p.NumeroCasa=i.NumeroCasa AND p.Anio=2026
+  WHERE i.NumeroCasa IN (101,202,303,611,612,613,614)
+  GROUP BY i.NumeroCasa
+)
+SELECT * FROM resumen
+ORDER BY NumeroCasa;
+
+-- Solo AL DÍA:
+WITH resumen AS (
+  SELECT i.NumeroCasa,
+         i.PrimerNombre || ' ' || i.PrimerApellido AS Inquilino,
+         COUNT(p.Mes) AS MesesPagados,
+         CASE WHEN COUNT(p.Mes)=12 THEN 'AL DÍA' ELSE 'PENDIENTE' END AS Estado
+  FROM Inquilino i
+  LEFT JOIN PagoDeCuotas p
+    ON p.NumeroCasa=i.NumeroCasa AND p.Anio=2026
+  WHERE i.NumeroCasa IN (101,202,303,611,612,613,614)
+  GROUP BY i.NumeroCasa
+)
+SELECT * FROM resumen WHERE Estado='AL DÍA'
+ORDER BY NumeroCasa;
+
+-- Solo PENDIENTE:
+WITH resumen AS (
+  SELECT i.NumeroCasa,
+         i.PrimerNombre || ' ' || i.PrimerApellido AS Inquilino,
+         COUNT(p.Mes) AS MesesPagados,
+         CASE WHEN COUNT(p.Mes)=12 THEN 'AL DÍA' ELSE 'PENDIENTE' END AS Estado
+  FROM Inquilino i
+  LEFT JOIN PagoDeCuotas p
+    ON p.NumeroCasa=i.NumeroCasa AND p.Anio=2026
+  WHERE i.NumeroCasa IN (101,202,303,611,612,613,614)
+  GROUP BY i.NumeroCasa
+)
+SELECT * FROM resumen WHERE Estado='PENDIENTE'
+ORDER BY NumeroCasa;

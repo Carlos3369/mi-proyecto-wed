@@ -1,0 +1,27 @@
+<!--?xml version="1.0" encoding="UTF-8"?-->
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración residencial">
+  <rect width="1280" height="720" fill="#F8FAFC"></rect>
+  <!-- Cielo -->
+  <rect width="1280" height="420" fill="#E6F4EA"></rect>
+  <!-- Sol -->
+  <circle cx="210" cy="160" r="60" fill="#FDE68A"></circle>
+  <!-- Suelo -->
+  <rect y="420" width="1280" height="300" fill="#E9D5FF"></rect>
+  <!-- Casas -->
+  <g transform="translate(240,380)">
+    <rect x="-80" y="-80" width="160" height="120" rx="10" fill="#FFFFFF" stroke="#138D75" stroke-width="4"></rect>
+    <path d="M-100 -80 L0 -140 L100 -80" fill="#FBD3E9" stroke="#138D75" stroke-width="4"></path>
+    <rect x="-10" y="-20" width="20" height="60" fill="#138D75" rx="3"></rect>
+    <rect x="-50" y="-50" width="30" height="20" fill="#E6F4EA" stroke="#138D75"></rect>
+    <rect x="20" y="-50" width="30" height="20" fill="#E6F4EA" stroke="#138D75"></rect>
+  </g>
+  <g transform="translate(640,400)">
+    <rect x="-80" y="-80" width="160" height="120" rx="10" fill="#FFFFFF" stroke="#138D75" stroke-width="4"></rect>
+    <path d="M-100 -80 L0 -140 L100 -80" fill="#FDE68A" stroke="#138D75" stroke-width="4"></path>
+    <rect x="-10" y="-20" width="20" height="60" fill="#138D75" rx="3"></rect>
+    <rect x="-50" y="-50" width="30" height="20" fill="#E6F4EA" stroke="#138D75"></rect>
+    <rect x="20" y="-50" width="30" height="20" fill="#E6F4EA" stroke="#138D75"></rect>
+  </g>
+  <!-- Árboles -->
+  <g fill="#138D75">
+    </g></svg>
